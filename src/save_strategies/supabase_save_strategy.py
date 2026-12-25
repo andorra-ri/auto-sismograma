@@ -1,5 +1,4 @@
-# from io import BytesIO
-from tempfile import NamedTemporaryFile
+from io import BytesIO
 from typing import Any
 from storage3 import create_client, SyncStorageClient # pylint: disable=import-error
 from utils import get_image_metadata
@@ -19,12 +18,12 @@ class SupabaseSaveStrategy(SaveStrategy):
         self.bucket = bucket
 
     def save(self, name: str, plot: Any):
-        temp_file = NamedTemporaryFile(suffix='.png')
-        plot.savefig(temp_file.name, metadata=get_image_metadata())
-        with open(temp_file.name, 'rb') as file:
-            files = self.client.from_(self.bucket).list()
-            file_exists = next(filter(lambda x: x['name'] == name, files), None) is not None
-            action = 'update' if file_exists else 'upload'
-            headers = { "content-type": "image/png" }
-            getattr(self.client.from_(self.bucket), action)(name, file, headers)
-            temp_file.close()
+        with BytesIO() as buffer:
+            plot.savefig(buffer, format='png', metadata=get_image_metadata())
+            image_bytes = buffer.getvalue()
+
+        files = self.client.from_(self.bucket).list()
+        file_exists = any(x['name'] == name for x in files)
+        action = 'update' if file_exists else 'upload'
+        headers = { "content-type": "image/png" }
+        getattr(self.client.from_(self.bucket), action)(name, image_bytes, headers)

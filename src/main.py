@@ -38,9 +38,8 @@ def main():
     for options in config['stations'].values():
         station = Station.from_dict(options)
 
-        seismogram = Seismogram(station)
-
         try:
+            seismogram = Seismogram(station)
             seismogram.create(start_time=yesterday, end_time=now, colors=colors)
 
             filename = f'{station.name}.latest.png'
