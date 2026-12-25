@@ -17,5 +17,5 @@ class Station:
 
     @classmethod
     def from_dict(cls, data: dict):
-        data['network'] = StationNetwork[data['network']]
-        return cls(**data)
+        station_data = {**data, 'network': StationNetwork[data['network']]}
+        return cls(**station_data)

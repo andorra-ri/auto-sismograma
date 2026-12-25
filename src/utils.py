@@ -1,15 +1,12 @@
 import os
+import sys
 from datetime import datetime
 from config_loader import get_config
-
-config = get_config()
-
-copyright_year = str(datetime.now().year)
 
 def check_env_vars():
     required_keys = ['SUPABASE_ID', 'SUPABASE_TOKEN']
 
-    if not all(k in dict(os.environ).keys() for k in required_keys):
+    if not all(os.environ.get(k) for k in required_keys):
         print("Missing some environment var", file=sys.stderr)
         sys.exit(1)
 
@@ -22,18 +19,20 @@ def check_toml_config(config):
         'channel', 'amplification', 'text_station'
     ]
 
-    if not all(k in config.keys() for k in required_keys):
+    if not all(k in config for k in required_keys):
         print("Missing some main config key", file=sys.stderr)
         sys.exit(1)
 
-    for station in config['stations'].keys():
-        if not all(k in config['stations'][station].keys() for k in station_required_keys):
+    for station, station_config in config['stations'].items():
+        if not all(k in station_config for k in station_required_keys):
             print(f"Missing some station {station} config key", file=sys.stderr)
             sys.exit(1)
 
 
 def put_copyright(station_text):
+    config = get_config()
     general_copyright = config['general']['COPYRIGHT']
+    copyright_year = str(datetime.now().year)
 
     copyright_text = f"{general_copyright} {copyright_year}"
 
@@ -41,6 +40,7 @@ def put_copyright(station_text):
 
 
 def get_image_metadata():
+    config = get_config()
     return {
         'Author': config['metadata']['AUTHOR'],
         'Copyright': config['metadata']['COPYRIGHT'],
